@@ -7,11 +7,21 @@ on:
 jobs:
   open-lumen-pr:
     runs-on: ubuntu-latest
-    if: ${{ !github.event.release.prerelease && env.LUMEN_UPDATE_TOKEN != '' }}
-    env:
-      LUMEN_UPDATE_TOKEN: ${{ secrets.LUMEN_UPDATE_TOKEN }}
+    if: ${{ !github.event.release.prerelease }}
     steps:
+      - name: Check token
+        id: tok
+        env:
+          LUMEN_UPDATE_TOKEN: ${{ secrets.LUMEN_UPDATE_TOKEN }}
+        run: |
+          if [ -z "$LUMEN_UPDATE_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout LUMEN
+        if: steps.tok.outputs.enabled == 'true'
         uses: actions/checkout@v4
         with:
           repository: SuryanshShukla1/LUMEN-RGB-Controller
@@ -19,11 +29,13 @@ jobs:
           path: lumen
 
       - name: Update pinned lumen-hid-core tag in rust-backend/Cargo.toml
+        if: steps.tok.outputs.enabled == 'true'
         run: |
           TAG="${{ github.event.release.tag_name }}"
           sed -i -E "s|(lumen-hid-core = \{[^}]*tag = \")[^\"]+(\")|\1${TAG}\2|" lumen/rust-backend/Cargo.toml
 
       - name: Create Pull Request (never auto-merged)
+        if: steps.tok.outputs.enabled == 'true'
         uses: peter-evans/create-pull-request@v6
         with:
           path: lumen
