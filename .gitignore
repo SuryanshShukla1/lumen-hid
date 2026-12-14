@@ -1,0 +1,6 @@
+/target/
+**/*.rs.bk
+lumen_hid_report_*.json
+*.log
+.DS_Store
+Thumbs.db

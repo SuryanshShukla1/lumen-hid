@@ -1,0 +1,36 @@
+name: Notify LUMEN on Stable Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  open-lumen-pr:
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.release.prerelease && env.LUMEN_UPDATE_TOKEN != '' }}
+    env:
+      LUMEN_UPDATE_TOKEN: ${{ secrets.LUMEN_UPDATE_TOKEN }}
+    steps:
+      - name: Checkout LUMEN
+        uses: actions/checkout@v4
+        with:
+          repository: SuryanshShukla1/LUMEN-RGB-Controller
+          token: ${{ secrets.LUMEN_UPDATE_TOKEN }}
+          path: lumen
+
+      - name: Update pinned lumen-hid-core tag in rust-backend/Cargo.toml
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          sed -i -E "s|(lumen-hid-core = \{[^}]*tag = \")[^\"]+(\")|\1${TAG}\2|" lumen/rust-backend/Cargo.toml
+
+      - name: Create Pull Request (never auto-merged)
+        uses: peter-evans/create-pull-request@v6
+        with:
+          path: lumen
+          token: ${{ secrets.LUMEN_UPDATE_TOKEN }}
+          commit-message: "chore(deps): bump lumen-hid-core to ${{ github.event.release.tag_name }}"
+          branch: "deps/lumen-hid-${{ github.event.release.tag_name }}"
+          title: "chore(deps): update lumen-hid-core to ${{ github.event.release.tag_name }}"
+          body: |
+            Automated dependency bump for `lumen-hid-core` release `${{ github.event.release.tag_name }}`.
+            Review and test before merging.

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SuryanshShukla1/lumen-hid/schemas/diagnostic-report.v2.json",
+  "title": "LUMEN HID Diagnostic Report v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at_unix_ms",
+    "os",
+    "arch",
+    "total_hid_devices",
+    "rgb_candidates_count",
+    "lamp_arrays",
+    "hid_devices"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "probe_version": { "type": ["string", "null"] },
+    "collection_timestamp": { "type": ["string", "null"] },
+    "generated_at_unix_ms": { "type": "integer", "minimum": 0 },
+    "os": { "type": "string" },
+    "arch": { "type": "string" },
+    "system_manufacturer": { "type": ["string", "null"] },
+    "system_product_name": { "type": ["string", "null"] },
+    "collection_status": { "type": "string", "enum": ["complete", "partial", "failed"] },
+    "total_hid_devices": { "type": "integer", "minimum": 0 },
+    "rgb_candidates_count": { "type": "integer", "minimum": 0 },
+    "lamp_arrays": { "type": "array" },
+    "hid_devices": { "type": "array" },
+    "warnings": { "type": "array" },
+    "hid_error": { "type": ["string", "null"] }
+  }
+}

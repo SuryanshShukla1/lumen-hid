@@ -1,0 +1,16 @@
+[package]
+name = "lumen-hid-probe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Standalone passive Windows HID hardware diagnostic probe"
+
+[[bin]]
+name = "lumen-hid-probe"
+path = "src/main.rs"
+
+[dependencies]
+lumen-hid-core = { path = "../lumen-hid-core" }
+lumen-hid-schema = { path = "../lumen-hid-schema" }
